@@ -1,0 +1,18 @@
+.loading-img {
+  width: 150px;
+  height: 150px;
+  background-repeat: no-repeat;
+  background-position: 50% 50%;
+  background-size: contain;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.loading.dark {
+  width: 100%;
+  height: 100%;
+  background-color: #333;
+}
+.dark .loading-img {
+}
