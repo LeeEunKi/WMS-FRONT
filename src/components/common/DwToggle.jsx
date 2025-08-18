@@ -47,8 +47,7 @@ const DwToggleInputDiv = styled.div`
     position: relative;
     width: ${({ width }) => width ?? "50px"};
     height: 20px;
-    background-color: ${({ theme }) =>
-      theme.type === "DARK" ? "#eaeaea60" : "#eaeaea"};
+    background-color: ${({ theme }) => (theme.type === "DARK" ? "#eaeaea60" : "#eaeaea")};
     border-radius: 30px;
     -webkit-transition: all 0.25s;
     cursor: pointer;
@@ -76,8 +75,7 @@ const DwToggleInputDiv = styled.div`
     -webkit-transition: all 0.25s;
   }
   .dw-toggle-btn-txt:checked + label:before {
-    right: ${({ width }) =>
-      width ? Number(width?.replace("px", "")) - 18 + "px" : "32px"};
+    right: ${({ width }) => (width ? Number(width?.replace("px", "")) - 18 + "px" : "32px")};
     background-color: #fff;
   }
   .dw-toggle-btn-txt:checked + label {

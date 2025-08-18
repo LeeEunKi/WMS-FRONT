@@ -167,13 +167,7 @@ export default function ItemManageDialog({ open, setOpen, selectedItem }) {
           </DwButton>
         </BtnWrap>
       </DialogDiv>
-      {delConfirm && (
-        <ConfirmDialog
-          dialog={delConfirm}
-          setDialog={setDelConfirm}
-          msg={{ title: "삭제" }}
-        />
-      )}
+      {delConfirm && <ConfirmDialog dialog={delConfirm} setDialog={setDelConfirm} msg={{ title: "삭제" }} />}
     </Dimmer>
   );
 }

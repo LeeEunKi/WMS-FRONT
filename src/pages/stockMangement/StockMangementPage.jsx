@@ -133,13 +133,7 @@ function StockMangementPage() {
           </TableWrap>
         </div>
       </StockMangementPageWrap>
-      {dialog && (
-        <ItemManageDialog
-          open={dialog}
-          setOpen={setDialog}
-          selectedItem={item}
-        />
-      )}
+      {dialog && <ItemManageDialog open={dialog} setOpen={setDialog} selectedItem={item} />}
       {confirm && (
         <ConfirmDialog
           dialog={confirm}

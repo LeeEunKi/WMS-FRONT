@@ -6,9 +6,9 @@ import DwSelect from "../../components/common/DwSelect";
 import DwInput from "../../components/common/DwInput";
 import { useEffect, useState } from "react";
 import DetailDialog from "../../components/dialog/DetailDialog";
-import ajax from "../../apis/ajax";
 import PrintBarcodeDialog from "../../components/dialog/PrintBarcodeDialog";
 import DwToggle from "../../components/common/DwToggle";
+import ajax from "../../apis/ajax";
 
 function StockListPage() {
   const [confirm, setConfirm] = useState(false);
@@ -17,6 +17,10 @@ function StockListPage() {
   const [stockList, setStockList] = useState([]);
   const [itemList, setItemList] = useState([]);
   const [itemCode, setItemCode] = useState("default");
+  const [specList, setSpecList] = useState([]);
+  const [selectedSpec, setSelectedSpec] = useState("default");
+  const [specValueList, setSpecValueList] = useState([]);
+  const [selectedSpecValue, setSelectedSpecValue] = useState("default");
   const [searchText, setSearchText] = useState("");
   const [zeroFilter, setZeroFilter] = useState(false);
 
@@ -39,23 +43,74 @@ function StockListPage() {
     }
   };
 
+  const getSpecList = async (itemCode) => {
+    if (itemCode === "default") {
+      setSpecList([]);
+      setSelectedSpec("default");
+      setSpecValueList([]);
+      setSelectedSpecValue("default");
+      return;
+    }
+
+    const response = await ajax.get("/wms/spec/list", {
+      params: { itemCode },
+    });
+
+    const responseData = response.data;
+
+    if (responseData.status === "OK") {
+      setSpecList([...responseData.specList]);
+      setSelectedSpec("default");
+      setSpecValueList([]);
+      setSelectedSpecValue("default");
+    } else {
+      alert("스펙 정보를 가져오는데 실패했습니다.");
+    }
+  };
+
+  const getSpecValueList = async (itemCode, specCategory) => {
+    if (specCategory === "default") {
+      setSpecValueList([]);
+      setSelectedSpecValue("default");
+      return;
+    }
+
+    const response = await ajax.get("/wms/spec/values", {
+      params: { itemCode, specCategory },
+    });
+
+    const responseData = response.data;
+
+    if (responseData.status === "OK") {
+      setSpecValueList([...responseData.specValueList]);
+      setSelectedSpecValue("default");
+    } else {
+      alert("스펙 값 정보를 가져오는데 실패했습니다.");
+    }
+  };
+
   const getStockList = async () => {
     const response = await ajax.get("/wms/stock/list", {
       params: {
-        itemCode,
-        pageNo: pageInfo.pageNo,
-        pageRows: pageInfo.pageRows,
+        itemCode: itemCode !== "default" ? itemCode : "",
+        specCategory: selectedSpec !== "default" ? selectedSpec : "",
+        specValue: selectedSpecValue !== "default" ? selectedSpecValue : "",
         searchText: searchText,
         zeroFilter: zeroFilter,
+        pageNo: pageInfo.pageNo,
+        pageRows: pageInfo.pageRows,
       },
     });
 
     const responseData = response.data;
 
     if (responseData.status === "OK") {
-      const pageInfo = responseData.pageInfo;
       setStockList([...responseData.stockList]);
-      setPageInfo({ ...pageInfo });
+      setPageInfo({
+        ...pageInfo,
+        totalCount: responseData.totalCount,
+        totalPage: responseData.totalPage,
+      });
     } else {
       alert("현재 서버 접속이 불안정 합니다. 다시 시도해주세요.");
     }
@@ -67,13 +122,7 @@ function StockListPage() {
 
   useEffect(() => {
     getStockList();
-  }, [
-    itemCode,
-    pageInfo?.pageNo,
-    pageInfo?.searchText,
-    detailConfirm,
-    zeroFilter,
-  ]);
+  }, [itemCode, selectedSpec, selectedSpecValue, pageInfo?.pageNo, pageInfo?.searchText, detailConfirm, zeroFilter]);
 
   return (
     <>
@@ -86,23 +135,59 @@ function StockListPage() {
         </div>
         <div className="content-wrap">
           <FilterWrap>
-            <DwSelect
-              onChange={(e) => {
-                setItemCode(e.target.value);
-              }}
-            >
-              <option value={"default"}>품목 선택</option>
-              {itemList.map((item) => {
-                return (
-                  <option key={item.itemCode} value={item.itemCode}>
-                    {item.name}
-                  </option>
-                );
-              })}
-            </DwSelect>
+            <SelectWrap>
+              <DwSelect
+                onChange={(e) => {
+                  setItemCode(e.target.value);
+                  getSpecList(e.target.value);
+                }}
+              >
+                <option value={"default"}>품목 선택</option>
+                {itemList.map((item) => {
+                  return (
+                    <option key={item.itemCode} value={item.itemCode}>
+                      {item.name}
+                    </option>
+                  );
+                })}
+              </DwSelect>
+              {itemCode !== "default" && (
+                <DwSelect
+                  onChange={(e) => {
+                    setSelectedSpec(e.target.value);
+                    getSpecValueList(itemCode, e.target.value);
+                  }}
+                >
+                  <option value={"default"}>스펙 선택</option>
+                  {specList.map((spec) => {
+                    return (
+                      <option key={spec.specCode} value={spec.specCode}>
+                        {spec.specName}
+                      </option>
+                    );
+                  })}
+                </DwSelect>
+              )}
+              {itemCode !== "default" && selectedSpec !== "default" && (
+                <DwSelect
+                  onChange={(e) => {
+                    setSelectedSpecValue(e.target.value);
+                  }}
+                >
+                  <option value={"default"}>값 선택</option>
+                  {specValueList.map((specValue) => {
+                    return (
+                      <option key={specValue.specValueCode} value={specValue.specValueCode}>
+                        {specValue.specValueName}
+                      </option>
+                    );
+                  })}
+                </DwSelect>
+              )}
+            </SelectWrap>
             <SearchDateFilterWrap>
               <ToggleWrap>
-                <label htmlFor="zero-toggle">0 포함</label>
+                <label htmlFor="zero-toggle">재고 0 포함</label>
                 <DwToggle
                   id="zero-toggle"
                   defaultChecked={zeroFilter}
@@ -161,9 +246,7 @@ function StockListPage() {
                           <td className="left">
                             <Tooltip value={stock.name} />
                           </td>
-                          <td className="center current-cnt">
-                            {stock.inputCnt - stock.outputCnt}
-                          </td>
+                          <td className="center current-cnt">{stock.inputCnt - stock.outputCnt}</td>
                           <td className="center">{stock.inputCnt}</td>
                           <td className="center">{stock.regUser}</td>
                           <td className="center">
@@ -182,30 +265,23 @@ function StockListPage() {
                 </tbody>
               </DwTable>
             </TableWrap>
-            <Pagenation
-              pageInfo={pageInfo}
-              setPageInfo={setPageInfo}
-            ></Pagenation>
+            <Pagenation pageInfo={pageInfo} setPageInfo={setPageInfo}></Pagenation>
           </TablePageWrap>
         </div>
       </StockListPageWrap>
-      {confirm && (
-        <PrintBarcodeDialog
-          dialog={confirm}
-          setDialog={setConfirm}
-          stockInfo={selectedStock}
-        />
-      )}
+      {confirm && <PrintBarcodeDialog dialog={confirm} setDialog={setConfirm} stockInfo={selectedStock} />}
       {detailConfirm && (
-        <DetailDialog
-          open={detailConfirm}
-          stock={selectedStock}
-          setOpen={setDetailConfirm}
-        ></DetailDialog>
+        <DetailDialog open={detailConfirm} stock={selectedStock} setOpen={setDetailConfirm}></DetailDialog>
       )}
     </>
   );
 }
+const SelectWrap = styled.div`
+  display: flex;
+  gap: 10px;
+  align-items: center;
+`;
+
 const ToggleWrap = styled.div`
   display: flex;
   gap: 5px;
@@ -251,9 +327,6 @@ const FilterWrap = styled.div`
   gap: 5px;
 `;
 
-const TitleWrap = styled.div`
-  width: 50%;
-`;
 const TitleDiv = styled.div`
   display: flex;
   gap: 5px;

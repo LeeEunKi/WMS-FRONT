@@ -121,12 +121,7 @@ function InputPage() {
                   );
                 })}
               </DwSelect>
-              <DwInput
-                title="품번"
-                disabled={true}
-                value={item ? item?.itemCode : ""}
-                height="23px"
-              ></DwInput>
+              <DwInput title="품번" disabled={true} value={item ? item?.itemCode : ""} height="23px"></DwInput>
             </ItemSerialWrap>
             <StockNameDatePickerWrap>
               <DwInput
@@ -168,6 +163,7 @@ function InputPage() {
                 item?.specList.map((el) => {
                   return (
                     <DwInput
+                      key={el}
                       title={el}
                       width="250px"
                       value={stockSpec[el] ?? ""}
@@ -225,13 +221,7 @@ function InputPage() {
           }}
         />
       )}
-      {dialog && (
-        <PrintBarcodeDialog
-          dialog={dialog}
-          setDialog={setDialog}
-          stockInfo={stockInfo}
-        />
-      )}
+      {dialog && <PrintBarcodeDialog dialog={dialog} setDialog={setDialog} stockInfo={stockInfo} />}
     </>
   );
 }

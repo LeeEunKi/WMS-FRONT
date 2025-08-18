@@ -3,7 +3,7 @@ import DwInput from "../../components/common/DwInput";
 import DwButton from "../../components/common/DwButton";
 import Dimmer from "../common/Dimmer";
 import { useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import ajax from "../../apis/ajax";
 
 export default function DetailDialog({ open, stock, setOpen }) {
@@ -38,19 +38,8 @@ export default function DetailDialog({ open, stock, setOpen }) {
         <DetailWrap>
           <ItemWrap>
             <ItemSerialWrap>
-              <DwInput
-                title="품목"
-                disabled={true}
-                value={stockInfo?.itemName}
-                height="23px"
-              />
-              <DwInput
-                title="재고코드"
-                disabled={true}
-                width="180px"
-                value={stockInfo?.stockCode}
-                height="23px"
-              />
+              <DwInput title="품목" disabled={true} value={stockInfo?.itemName} height="23px" />
+              <DwInput title="재고코드" disabled={true} width="180px" value={stockInfo?.stockCode} height="23px" />
             </ItemSerialWrap>
             <DwInput
               title="재고명"
@@ -77,6 +66,7 @@ export default function DetailDialog({ open, stock, setOpen }) {
                 Object.keys(spec).map((key) => {
                   return (
                     <DwInput
+                      key={key}
                       title={key}
                       width="250px"
                       value={spec[key]}

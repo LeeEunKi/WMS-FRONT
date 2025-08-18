@@ -2,8 +2,6 @@ import "/src/style/error.css";
 import { Link } from "react-router-dom";
 import styled from "@emotion/styled";
 
-import { useSelector } from "react-redux";
-
 export const ComponentError = ({ msg }) => {
   return (
     <ComponentErrorStyle msg={msg}>
@@ -21,9 +19,7 @@ function ErrorPage() {
           <div className="error-title">ERROR 404</div>
           <div className="error-sub-txt-wrap">
             <div className="error-sub-main">페이지를 찾을 수 없습니다.</div>
-            <div className="error-sub-txt">
-              관리자에게 문의해 주세요. (650 이은기 사원)
-            </div>
+            <div className="error-sub-txt">관리자에게 문의해 주세요. (650 이은기 사원)</div>
           </div>
           <Link to="/main">
             <div className="home-btn">홈으로</div>
